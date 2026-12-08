@@ -4,7 +4,7 @@ use 5.006;
 use strict;
 use warnings;
 
-our $VERSION = '0.05';
+our $VERSION = '0.13';
 
 require XSLoader;
 XSLoader::load('Colouring::In::XS', $VERSION);
@@ -17,6 +17,15 @@ sub import {
                 no strict 'refs';
                 *{"${caller}::${_}"} = \&{"${_[0]}::${_}"} foreach @exports;
         }
+}
+
+sub include_dir {
+        my $dir = $INC{'Colouring/In/XS.pm'};
+        (my $installed = $dir) =~ s{XS\.pm$}{XS/include};
+        return $installed if -d $installed;
+        (my $dev = $dir) =~ s{lib/Colouring/In/XS\.pm$}{include};
+        return $dev if -d $dev;
+        return $installed;
 }
 
 sub validate {
@@ -47,7 +56,7 @@ Colouring::In::XS - color or colour.
 
 =head1 VERSION
 
-Version 0.05
+Version 0.13
 
 =cut
 
@@ -297,6 +306,34 @@ Validate that the passed colour is a color.
 
 =cut
 
+=head2 include_dir
+
+Returns the directory holding colouring.h, the C colour library this module
+is built on, for another XS module to compile against.
+
+	my $dir = Colouring::In::XS->include_dir;
+
+=cut
+
+=head2 set_messages
+
+Stores a hash reference of messages for validate to use. A hash reference as
+the last argument of the use line is passed here.
+
+	Colouring::In::XS::set_messages({ VALIDATE => 'yes', VALIDATE_ERROR => 'no' });
+
+	use Colouring::In::XS { VALIDATE => 'yes', VALIDATE_ERROR => 'no' };
+
+=cut
+
+=head2 get_message
+
+Returns the stored message for a key, or undef when there is none.
+
+	my $message = Colouring::In::XS::get_message('VALIDATE');
+
+=cut
+
 =head1 BENCHMARK
 
 	use Benchmark qw(:all);
@@ -332,7 +369,6 @@ Please report any bugs or feature requests to C<bug-colouring-in-xs at rt.cpan.o
 the web interface at L<https://rt.cpan.org/NoAuth/ReportBug.html?Queue=Colouring-In-XS>.  I will be notified, and then you'll
 automatically be notified of progress on your bug as I make changes.
 
-
 =head1 SUPPORT
 
 You can find documentation for this module with the perldoc command.
@@ -342,15 +378,11 @@ You can find documentation for this module with the perldoc command.
 
 You can also look for information at:
 
-=over 4
+=over 2
 
 =item * RT: CPAN's request tracker (report bugs here)
 
 L<https://rt.cpan.org/NoAuth/Bugs.html?Dist=Colouring-In-XS>
-
-=item * CPAN Ratings
-
-L<https://cpanratings.perl.org/d/Colouring-In-XS>
 
 =item * Search CPAN
 
@@ -362,7 +394,7 @@ L<https://metacpan.org/release/Colouring-In-XS>
 
 =head1 LICENSE AND COPYRIGHT
 
-This software is Copyright (c) 2024 by LNATION.
+This software is Copyright (c) 2024->2026 by LNATION.
 
 This is free software, licensed under:
 
